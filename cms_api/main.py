@@ -257,3 +257,16 @@ def list_authors(
 ):
     rows = db.scalars(select(Author).where(Author.is_active.is_(True)).order_by(Author.display_name)).all()
     return {"items": [{"author_id": str(a.author_id), "display_name": a.display_name} for a in rows]}
+
+
+# ---------- Landing pública (sin token): solo el hero ----------
+@app.get("/api/v1/public/landing", tags=["Público"])
+def public_landing(db: Session = Depends(get_db)):
+    hero = db.scalar(select(LandingSection).where(
+        LandingSection.key == "hero", LandingSection.is_visible.is_(True)))
+    content = (hero.content or {}) if hero else {}
+    return {
+        "title": content.get("title", ""),
+        "subtitle": content.get("subtitle", ""),
+        "cta": content.get("cta", ""),
+    }

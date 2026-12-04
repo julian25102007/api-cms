@@ -167,3 +167,13 @@ def test_categories_and_authors_lists(env):
     authors = env["cms"].get("/api/v1/authors", headers=auth(tok)).json()["items"]
     assert len(authors) == 1
     assert env["cms"].get("/api/v1/authors", headers=env["generador"]).status_code == 403
+
+
+def test_public_landing_hero(env):
+    tok = admin_token(env)
+    env["cms"].put("/api/v1/landing/sections/hero",
+                   json={"content": {"title": "Hola", "subtitle": "Sub", "cta": "Ir"}, "position": 0},
+                   headers=auth(tok))
+    r = env["cms"].get("/api/v1/public/landing")
+    assert r.status_code == 200
+    assert r.json() == {"title": "Hola", "subtitle": "Sub", "cta": "Ir"}
