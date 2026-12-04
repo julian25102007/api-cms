@@ -187,6 +187,7 @@ def test_dashboard_summary(env):
     body = r.json()
     assert body["drafts"] == 1 and body["published"] == 0
     assert len(body["recent_drafts"]) == 1
+    assert {"vlogs", "vlogs_published", "users", "templates"} <= body.keys()
 
 
 def test_template_update_and_public_list(env):
