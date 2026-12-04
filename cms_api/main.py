@@ -15,7 +15,7 @@ from common.errors import ApiError
 from common.web import configure_app
 from common.hooks import notify_deploy
 from common.idempotency import run_idempotent
-from common.models import Article, Author, Category, LandingSection, Template, Vlog, utcnow
+from common.models import Article, Author, Category, LandingSection, Template, User, Vlog, utcnow
 from common.pagination import decode_cursor, encode_cursor, parse_iso8601, parse_limit
 from common.rate_limit import guard
 from common.schemas import (ArticleCreate, ArticleCreated, ArticlePublished, ArticleSummary, BuildItem,
@@ -286,6 +286,9 @@ def dashboard_summary(
         "drafts": counts.get("DRAFT", 0),
         "published": counts.get("PUBLISHED", 0),
         "archived": counts.get("ARCHIVED", 0),
+        "vlogs": db.scalar(select(func.count()).select_from(Vlog)) or 0,
+        "vlogs_published": db.scalar(select(func.count()).select_from(Vlog).where(Vlog.status == "Publicado")) or 0,
+        "users": db.scalar(select(func.count()).select_from(User).where(User.role == "usuario")) or 0,
         "recent_drafts": [{"article_id": str(a.article_id), "title": a.title,
                            "updated_at": a.updated_at.isoformat()} for a in drafts],
     }
