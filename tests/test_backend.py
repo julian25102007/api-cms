@@ -187,3 +187,19 @@ def test_dashboard_summary(env):
     body = r.json()
     assert body["drafts"] == 1 and body["published"] == 0
     assert len(body["recent_drafts"]) == 1
+
+
+def test_template_update_and_public_list(env):
+    tok = admin_token(env)
+    created = env["cms"].post("/api/v1/templates", json={"name": "Portafolio", "html": "<h1>Hola</h1>"},
+                              headers=auth(tok, str(uuid.uuid4()))).json()
+    tid = created["template_id"]
+    r = env["cms"].put(f"/api/v1/templates/{tid}", json={"name": "Portafolio 2", "html": "<h1>Nuevo</h1>"},
+                       headers=auth(tok))
+    assert r.status_code == 200 and r.json()["name"] == "Portafolio 2"
+    pub = env["cms"].get("/api/v1/public/templates")
+    assert pub.status_code == 200
+    items = pub.json()["items"]
+    assert items[0]["name"] == "Portafolio 2" and items[0]["html"] == "<h1>Nuevo</h1>"
+    assert env["cms"].put(f"/api/v1/templates/{uuid.uuid4()}", json={"name": "x", "html": "x"},
+                          headers=auth(tok)).status_code == 404
