@@ -1,0 +1,14 @@
+# Solo para desarrollo local: MySQL 8 en localhost:3306
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: cms
+      MYSQL_USER: cms
+      MYSQL_PASSWORD: cms
+      MYSQL_ROOT_PASSWORD: root
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports: ["3306:3306"]
+    volumes: [cms_mysqldata:/var/lib/mysql]
+volumes:
+  cms_mysqldata:
