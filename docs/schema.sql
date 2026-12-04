@@ -36,7 +36,7 @@ CREATE TABLE templates (
 	template_id CHAR(32) NOT NULL, 
 	name VARCHAR(80) NOT NULL, 
 	origin VARCHAR(10) NOT NULL, 
-	html TEXT NOT NULL, 
+	html MEDIUMTEXT NOT NULL, 
 	created_at DATETIME NOT NULL, 
 	PRIMARY KEY (template_id), 
 	CONSTRAINT ck_template_origin CHECK (origin IN ('Incluida','Subida'))
@@ -83,7 +83,7 @@ CREATE TABLE articles (
 	slug VARCHAR(80) NOT NULL, 
 	title VARCHAR(150) NOT NULL, 
 	summary VARCHAR(300), 
-	body_markdown TEXT NOT NULL, 
+	body_markdown MEDIUMTEXT NOT NULL, 
 	status VARCHAR(10) NOT NULL, 
 	author_id CHAR(32) NOT NULL, 
 	category_id CHAR(32) NOT NULL, 

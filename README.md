@@ -42,8 +42,8 @@ TEST_DATABASE_URL='mysql+pymysql://cms:cms@localhost:3306/cms_test?charset=utf8m
 
 ## Contratos nuevos (además de los 3 endpoints de artículos)
 
-- **interfaz-api:** `auth/register`, `auth/login`, `me`, `articles` (lista y detalle públicos), `articles/{slug}/comments`, `articles/{id}/comments` (POST), `me/comments`, `comments/{id}` (PATCH y DELETE), `me/articles` y `me/articles/{id}/publish`.
-- **cms-api:** `articles` (lista admin), `build/landing`, `build/vlogs`, `landing/sections/{key}` (PUT), `templates` (GET y POST), `vlogs` (GET, POST y publish).
+- **interfaz-api:** `auth/register`, `auth/login`, `me`, `categories`, `articles` (lista y detalle públicos), `articles/{slug}/comments`, `articles/{id}/comments` (POST), `me/comments`, `comments/{id}` (PATCH y DELETE), `me/articles` y `me/articles/{id}/publish`.
+- **cms-api:** `articles` (lista admin), `authors` (lista admin), `build/landing`, `build/vlogs`, `landing/sections/{key}` (PUT), `templates` (GET y POST), `vlogs` (GET, POST y publish).
 - **metricas-api:** `events/pageview`, `events/heartbeat`, `reports/summary`, `reports/top-articles`, `reports/views-by-day`.
 
 Cada cambio que publica contenido (artículo, landing, vlog) llama al Deploy Hook de Vercel si `DEPLOY_HOOK_URL` está configurado.

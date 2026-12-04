@@ -149,3 +149,21 @@ def test_visitor_is_hashed_not_stored_raw(env):
         view = db.scalars(select(models.PageView)).first()
         assert "visitante-secreto-789" not in view.visitor_hash and len(view.visitor_hash) == 64
 
+
+
+# ---------- Roles de login, categorías y autores (para el panel) ----------
+def test_login_admin_and_user_roles(env):
+    admin = env["interfaz"].post("/api/v1/auth/login", json={"email": "admin@correo.com", "password": "admin12345"}).json()
+    assert admin["role"] == "admin" and "articles:write" in admin["scopes"]
+    register(env)
+    user = env["interfaz"].post("/api/v1/auth/login", json={"email": "ana@correo.com", "password": "clave-segura-1"}).json()
+    assert user["role"] == "usuario" and "articles:write" not in user["scopes"]
+
+
+def test_categories_and_authors_lists(env):
+    cats = env["interfaz"].get("/api/v1/categories").json()["items"]
+    assert [c["slug"] for c in cats] == ["general"]
+    tok = admin_token(env)
+    authors = env["cms"].get("/api/v1/authors", headers=auth(tok)).json()["items"]
+    assert len(authors) == 1
+    assert env["cms"].get("/api/v1/authors", headers=env["generador"]).status_code == 403
