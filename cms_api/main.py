@@ -289,3 +289,26 @@ def dashboard_summary(
         "recent_drafts": [{"article_id": str(a.article_id), "title": a.title,
                            "updated_at": a.updated_at.isoformat()} for a in drafts],
     }
+
+
+@app.put("/api/v1/templates/{template_id}", response_model=TemplateOut, tags=["Plantillas"])
+def update_template(
+    template_id: uuid.UUID,
+    payload: TemplateIn,
+    _: Principal = Depends(guard("templates:write", "update_template", 30)),
+    db: Session = Depends(get_db),
+):
+    t = db.get(Template, template_id)
+    if t is None:
+        raise ApiError(404, "not_found", "La plantilla no existe")
+    t.name, t.html = payload.name, payload.html
+    db.commit()
+    return TemplateOut.model_validate(t)
+
+
+# ---------- Plantillas para usuarios (sin token: son contenido público) ----------
+@app.get("/api/v1/public/templates", tags=["Público"])
+def public_templates(db: Session = Depends(get_db)):
+    rows = db.scalars(select(Template).order_by(Template.created_at.desc())).all()
+    return {"items": [{"template_id": str(t.template_id), "name": t.name, "origin": t.origin,
+                       "html": t.html, "created_at": t.created_at.isoformat()} for t in rows]}
