@@ -1,13 +1,17 @@
-"""Esquema único de PostgreSQL. Lo comparten las tres APIs. Ver docs/schema.sql."""
+"""Esquema único de MySQL 8. Lo comparten las tres APIs. Ver docs/schema.sql."""
 import uuid
 from datetime import datetime, timezone
 
+from sqlalchemy.dialects.mysql import MEDIUMTEXT
 from sqlalchemy import (JSON, Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer,
                         String, Text, UniqueConstraint, Uuid)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from common.db import Base
 from common.ids import uuid7
+
+# TEXT de MySQL solo admite ~64 KB; artículos y plantillas pueden ser más grandes.
+LongText = Text().with_variant(MEDIUMTEXT(), "mysql")
 
 
 def utcnow() -> datetime:
@@ -53,7 +57,7 @@ class Article(Base):
     slug: Mapped[str] = mapped_column(String(80), unique=True, nullable=False)
     title: Mapped[str] = mapped_column(String(150), nullable=False)
     summary: Mapped[str | None] = mapped_column(String(300))
-    body_markdown: Mapped[str] = mapped_column(Text, nullable=False)
+    body_markdown: Mapped[str] = mapped_column(LongText, nullable=False)
     status: Mapped[str] = mapped_column(String(10), nullable=False, default="DRAFT")
     author_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("authors.author_id", ondelete="RESTRICT"), nullable=False)
     category_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("categories.category_id", ondelete="RESTRICT"), nullable=False)
@@ -88,7 +92,7 @@ class Template(Base):
     template_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid7)
     name: Mapped[str] = mapped_column(String(80), nullable=False)
     origin: Mapped[str] = mapped_column(String(10), nullable=False, default="Subida")
-    html: Mapped[str] = mapped_column(Text, nullable=False)
+    html: Mapped[str] = mapped_column(LongText, nullable=False)
     created_at: Mapped[datetime] = ts()
     __table_args__ = (CheckConstraint("origin IN ('Incluida','Subida')", name="ck_template_origin"),)
 

@@ -247,3 +247,13 @@ def publish_vlog(
     db.commit()
     notify_deploy("vlog.published")
     return VlogOut.model_validate(vlog)
+
+
+# ---------- Autores (Admin: elegir autor al crear artículos) ----------
+@app.get("/api/v1/authors", tags=["Artículos"])
+def list_authors(
+    _: Principal = Depends(guard("articles:write", "list_authors", 60)),
+    db: Session = Depends(get_db),
+):
+    rows = db.scalars(select(Author).where(Author.is_active.is_(True)).order_by(Author.display_name)).all()
+    return {"items": [{"author_id": str(a.author_id), "display_name": a.display_name} for a in rows]}

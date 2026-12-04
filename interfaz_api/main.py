@@ -275,3 +275,10 @@ def publish_my_article(
         return ArticlePublished.model_validate(a)
 
     return run_idempotent(db, principal.user_id, f"POST /me/articles/{article_id}/publish", idempotency_key, 200, op)
+
+
+# ---------- Categorías (formulario de publicaciones) ----------
+@app.get("/api/v1/categories", tags=["Públicas"])
+def categories(db: Session = Depends(get_db)):
+    rows = db.scalars(select(Category).where(Category.is_active.is_(True)).order_by(Category.name)).all()
+    return {"items": [{"category_id": str(c.category_id), "name": c.name, "slug": c.slug} for c in rows]}
