@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import Depends, FastAPI, Header, Path, Query, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -269,4 +269,23 @@ def public_landing(db: Session = Depends(get_db)):
         "title": content.get("title", ""),
         "subtitle": content.get("subtitle", ""),
         "cta": content.get("cta", ""),
+    }
+
+
+# ---------- Inicio del panel (Admin) ----------
+@app.get("/api/v1/dashboard/summary", tags=["Panel"])
+def dashboard_summary(
+    _: Principal = Depends(guard("articles:write", "dashboard_summary", 60)),
+    db: Session = Depends(get_db),
+):
+    counts = dict(db.execute(select(Article.status, func.count()).group_by(Article.status)).all())
+    drafts = db.scalars(select(Article).where(Article.status == "DRAFT")
+                        .order_by(Article.updated_at.desc()).limit(5)).all()
+    return {
+        "templates": db.scalar(select(func.count()).select_from(Template)) or 0,
+        "drafts": counts.get("DRAFT", 0),
+        "published": counts.get("PUBLISHED", 0),
+        "archived": counts.get("ARCHIVED", 0),
+        "recent_drafts": [{"article_id": str(a.article_id), "title": a.title,
+                           "updated_at": a.updated_at.isoformat()} for a in drafts],
     }

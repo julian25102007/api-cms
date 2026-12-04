@@ -177,3 +177,13 @@ def test_public_landing_hero(env):
     r = env["cms"].get("/api/v1/public/landing")
     assert r.status_code == 200
     assert r.json() == {"title": "Hola", "subtitle": "Sub", "cta": "Ir"}
+
+
+def test_dashboard_summary(env):
+    tok = admin_token(env)
+    new_article(env, tok)
+    r = env["cms"].get("/api/v1/dashboard/summary", headers=auth(tok))
+    assert r.status_code == 200
+    body = r.json()
+    assert body["drafts"] == 1 and body["published"] == 0
+    assert len(body["recent_drafts"]) == 1
